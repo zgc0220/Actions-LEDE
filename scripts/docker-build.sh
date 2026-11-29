@@ -36,6 +36,10 @@ if [ -n "${REPO_COMMIT:-}" ]; then
   docker_env+=(-e "REPO_COMMIT=$REPO_COMMIT")
 fi
 
+if [ -n "${GOPROXY:-}" ]; then
+  docker_env+=(-e "GOPROXY=$GOPROXY")
+fi
+
 exec docker run --rm -i \
   --user "$(id -u):$(id -g)" \
   "${docker_env[@]}" \

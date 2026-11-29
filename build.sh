@@ -425,5 +425,8 @@ else
   exit 1
 fi
 
-"$GITHUB_WORKSPACE/scripts/verify_firmware.sh" openwrt "$RELEASE_DIR" "$RELEASE_NAME"
+"$GITHUB_WORKSPACE/scripts/verify_firmware.sh" openwrt "$RELEASE_DIR" "$RELEASE_NAME" || {
+	echo "❌ firmware verification failed; refusing to publish an unverified image"
+	exit 1
+}
 ls -lh "$RELEASE_DIR/${RELEASE_NAME}.${FIRMWARE_EXT}"

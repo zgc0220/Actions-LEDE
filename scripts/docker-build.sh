@@ -27,10 +27,18 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "ERROR: 找不到镜像 
 
 echo "==> 目标 $TARGET"
 echo "==> 镜像 $IMAGE（以 $(id -u):$(id -g) 运行，产物归当前用户）"
+
+docker_env=(
+  -e HOME=/tmp
+  -e ALLOW_DIRTY_BUILD="${ALLOW_DIRTY_BUILD:-0}"
+)
+if [ -n "${REPO_COMMIT:-}" ]; then
+  docker_env+=(-e "REPO_COMMIT=$REPO_COMMIT")
+fi
+
 exec docker run --rm -i \
   --user "$(id -u):$(id -g)" \
-  -e HOME=/tmp \
-  -e ALLOW_DIRTY_BUILD="${ALLOW_DIRTY_BUILD:-0}" \
+  "${docker_env[@]}" \
   -v "$TARGET":/workspace \
   -w /workspace \
   "$IMAGE" ./build.sh "$@"

@@ -119,6 +119,10 @@ patch_upstream_service_bugs() {
 		sed -i 's|^	/etc/init.d/cron restart >/dev/null 2>&1|	crontab /etc/crontabs/root 2>/dev/null|' "$f"
 		echo "✅ patched smartdns restart_crond (no crond suicide)"
 	fi
+	if [ -f "$f" ] && grep -q 'wget --timeout 120 -q -O' "$f"; then
+		sed -i 's|wget --timeout 120 -q -O|timeout 120 wget --timeout 30 --tries=1 -q -O|' "$f"
+		echo "✅ patched smartdns updatefiles wget timeout"
+	fi
 }
 
 configure_firstboot_defaults() {
@@ -837,6 +841,8 @@ download_cached "https://github.com/vernesong/mihomo/releases/download/LightGBM-
 # =============================================================================
 # SmartDNS 默认配置
 # =============================================================================
+# 设备仓库在本节的两个 foreign HTTPS block 内加 option use_proxy '1'；
+# Base 保持直连默认，由各站按线路能力覆盖。
 mkdir -p files/etc/config
 echo "
 
